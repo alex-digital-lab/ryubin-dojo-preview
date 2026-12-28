@@ -135,7 +135,7 @@ html:has(.ryu dialog[open]){overflow:hidden}
 .ryu dialog fieldset{display:flex;gap:10px 15px;flex-wrap:wrap}
 .ryu fieldset label{display:flex;gap:6px;align-items:center;cursor:pointer;min-height:32px}
 .ryu input[type=radio]{accent-color:var(--ink);width:18px;height:18px;margin:0}
-.ryu input[type=text],.ryu select,.ryu textarea{display:block;width:100%;padding:12px;background:white;color:var(--ink);font:500 16px/1.4 OnestRD,Arial,sans-serif;border:1px solid #09362459;border-radius:4px;margin-top:5px}
+.ryu input[type=text],.ryu input[type=tel],.ryu select,.ryu textarea{display:block;width:100%;padding:12px;background:white;color:var(--ink);font:500 16px/1.4 OnestRD,Arial,sans-serif;border:1px solid #09362459;border-radius:4px;margin-top:5px}
 .ryu dialog .main-btn{width:100%;background:var(--ink);color:var(--lime);margin-top:6px}
 .ryu dialog .main-btn:focus-visible{outline-color:var(--ink)}
 .ryu .edit{text-decoration:underline;text-underline-offset:4px}
@@ -573,15 +573,18 @@ html:has(.ryu dialog[open]){overflow:hidden}
   <dialog aria-labelledby="dialog-title">
     <button class="dismiss" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24"><path d="m4 4 16 16M4 20 20 4"/></svg></button>
     <h2 id="dialog-title">Запись на занятие</h2>
-    <p class="demo">Предпросмотр [заглушка]. Данные останутся в этом окне, отправка в школу не подключена.</p>
+    <p class="demo">Предпросмотр: данные не отправляются в школу.</p>
     <form method="dialog" autocomplete="off">
       <fieldset><legend>Формат</legend>
         <label><input type="radio" name="format" value="Пробное в группе" checked> Пробное в группе</label>
         <label><input type="radio" name="format" value="Индивидуально"> Индивидуально</label>
       </fieldset>
-      <label>Как вас зовут<input type="text" name="student" required maxlength="70" pattern=".*\S.*" placeholder="Имя"></label>
-      <label>Телефон или Telegram<input type="text" name="contact" required maxlength="50" placeholder="+7 или @username"></label>
+      <label>Цель занятий<input type="text" name="goal" required maxlength="160" pattern=".*\S.*"></label>
+      <label>Опыт занятий<select name="experience" required><option value="" selected disabled>Выберите вариант</option><option>Нет опыта</option><option>Занимался ранее</option><option>Занимаюсь сейчас</option></select></label>
       <label>Удобный день<select name="day"></select></label>
+      <label>Удобное время<input type="text" name="time" required maxlength="100" pattern=".*\S.*" placeholder="Например, вечером"></label>
+      <label>Как вас зовут<input type="text" name="student" required maxlength="70" pattern=".*\S.*" placeholder="Имя"></label>
+      <label>Телефон<input type="tel" name="contact" required maxlength="50" placeholder="+7" inputmode="tel"></label>
       <button class="main-btn" type="submit">Подготовить заявку <svg><use href="#arrow"/></svg></button>
     </form>
     <div class="summary" hidden>
@@ -807,15 +810,14 @@ html:has(.ryu dialog[open]){overflow:hidden}
   form.addEventListener('submit',event=>{
     event.preventDefault();
     const contact=input.contact.value.trim();
-    if((!/^@[A-Za-z0-9_]{5,32}$/.test(contact) && !/^\+?[\d\s()\-]+$/.test(contact)) ||
-       (!contact.startsWith('@') && !/^\d{10,15}$/.test(contact.replace(/\D/g,'')))) {
-      input.contact.setCustomValidity('Укажите телефон с кодом или имя в Telegram, начиная с @.');
+    if(!/^\+?[\d\s()\-]+$/.test(contact) || !/^\d{10,15}$/.test(contact.replace(/\D/g,''))) {
+      input.contact.setCustomValidity('Укажите телефон с кодом.');
       input.contact.reportValidity();
       return;
     }
     const selected=input.format[0].checked?'пробное занятие в группе':'индивидуальную тренировку';
     const when=input.day.value==='По договорённости'?'День можно согласовать.':'Мне подходит '+input.day.value.toLowerCase()+'.';
-    message.value='Здравствуйте. Меня зовут '+input.student.value.trim()+'. Хочу записаться на '+selected+'. '+when+' Подскажите, пожалуйста, стоимость и что взять с собой.\nДля связи оставляю '+contact;
+    message.value='Здравствуйте. Меня зовут '+input.student.value.trim()+'. Хочу записаться на '+selected+'. '+when+'\nЦель: '+input.goal.value.trim()+'\nОпыт: '+input.experience.value+'\nУдобное время: '+input.time.value.trim()+'\nТелефон: '+contact;
     one('#dialog-title').textContent='Черновик заявки';
     form.hidden=true;summary.hidden=false;message.focus();
   });
