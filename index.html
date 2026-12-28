@@ -431,7 +431,7 @@ html:has(.ryu dialog[open]){overflow:hidden}
 /* Заключительный блок и футер: общая сетка и отдельный мобильный ритм. */
 .ryu .closing.block{padding-block:clamp(72px,8vw,128px)}
 .ryu .closing .wrap{gap:32px}
-.ryu footer .wrap{display:grid;grid-template-columns:minmax(190px,1fr) minmax(260px,1.18fr) minmax(180px,.8fr) auto;align-items:start;gap:32px clamp(24px,3vw,48px);padding-block:36px 24px}
+.ryu footer .wrap{display:grid;grid-template-columns:minmax(190px,1fr) minmax(260px,1.18fr) minmax(180px,.8fr);align-items:start;gap:32px clamp(24px,3vw,48px);padding-block:36px 24px}
 .ryu footer .footer-identity{min-width:0}
 .ryu footer .brand{align-self:start;margin-block:8px}
 .ryu footer .footer-address{margin:8px 0 0;font-style:normal;font-size:16px;line-height:1.5;max-width:38ch}
@@ -444,12 +444,14 @@ html:has(.ryu dialog[open]){overflow:hidden}
 .ryu footer .socials a,.ryu footer .footer-journal,.ryu footer .footer-top{font-size:16px;font-weight:550;letter-spacing:-.02em;min-height:44px;padding:0;justify-content:flex-start}
 .ryu footer .footer-journal,.ryu footer .footer-top{text-decoration:underline;text-underline-offset:4px;text-decoration-color:#ffffff70}
 .ryu footer .footer-journal:hover,.ryu footer .footer-top:hover{text-decoration-color:currentColor}
-.ryu footer .footer-top{white-space:nowrap;justify-self:end}
-.ryu footer .adl-signature{grid-column:1 / -1;order:0;justify-self:start;justify-content:flex-start;min-height:44px;color:var(--paper)}
+.ryu footer .footer-bottom{grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.ryu footer .footer-top{width:44px;min-width:44px;min-height:44px;justify-content:center;text-decoration:none}
+.ryu footer .footer-top svg{width:25px;height:25px}
+.ryu footer .footer-top:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.ryu footer .adl-signature{flex-basis:auto;order:0;justify-content:flex-start;min-height:44px;color:var(--paper)}
 @media(max-width:1000px){
- .ryu footer .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto}
+ .ryu footer .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
  .ryu footer .footer-center{grid-column:2}
- .ryu footer .footer-top{grid-column:3;grid-row:1}
 }
 @media(max-width:760px){
  .ryu .closing.block{padding-block:72px 64px}
@@ -460,8 +462,6 @@ html:has(.ryu dialog[open]){overflow:hidden}
  .ryu footer .footer-address{grid-column:1 / -1;margin:0}
  .ryu footer .footer-center{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:16px;grid-column:1 / -1}
  .ryu footer .social-links{gap:4px 12px}
- .ryu footer .footer-top{grid-column:1 / -1;grid-row:auto;justify-self:start}
- .ryu footer .adl-signature{grid-column:1 / -1}
 }
 </style>
   
@@ -700,8 +700,10 @@ html:has(.ryu dialog[open]){overflow:hidden}
         </nav>
         <a class="footer-journal" href="journal/">Журнал додзё</a>
       </div>
-      <a class="footer-top" href="#start">Наверх <svg><use href="#down"/></svg></a>
-      <a class="adl-signature" href="https://t.me/Severus2022" target="_blank" rel="noopener noreferrer" aria-label="Дизайн и разработка ADL. Открыть Telegram"><span>Дизайн и разработка ·</span><img src="assets/adl-white.svg" alt="" width="320" height="100"></a>
+      <div class="footer-bottom">
+        <a class="adl-signature" href="https://t.me/Severus2022" target="_blank" rel="noopener noreferrer" aria-label="Дизайн и разработка ADL. Открыть Telegram"><span>Дизайн и разработка ·</span><img src="assets/adl-white.svg" alt="" width="320" height="100"></a>
+        <a class="footer-top" href="#start" aria-label="Наверх страницы"><svg aria-hidden="true"><use href="#down"/></svg></a>
+      </div>
     </div>
   </footer>
   <dialog aria-labelledby="dialog-title">
