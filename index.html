@@ -633,7 +633,7 @@ gateForm.addEventListener('submit', async event => {
   const bytes = new TextEncoder().encode(gateForm.elements.password.value);
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
   const key = Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
-  if (key !== 'e877af7c2042b7103cd3b103722151e04cfa7c8f05dc735238cae2aeed58f60c') { gateError.hidden = false; return; }
+  if (key !== '89f5c33520dbd5303ec3ac995096c3e5b694fd1839ca11d1b3c89bb5aee23e92') { gateError.hidden = false; return; }
   sessionStorage.setItem(sessionKey, 'yes');
   gateForm.reset();
   openPreview();
