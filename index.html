@@ -354,11 +354,29 @@ html:has(.ryu dialog[open]){overflow:hidden}
 }
 
 
+
+.preview-gate{box-sizing:border-box;min-height:100dvh;display:grid;place-items:center;padding:24px;background:#cbda46;color:#093624;font:500 16px/1.45 OnestRD,Arial,sans-serif}
+.preview-gate[hidden],.ryu[hidden]{display:none!important}
+.preview-gate form{box-sizing:border-box;width:min(100%,400px);padding:32px;background:#f5f4e9}
+.preview-gate h2{margin:0 0 24px;font-size:30px;line-height:1.1}
+.preview-gate label{display:block;font-weight:600}
+.preview-gate input{box-sizing:border-box;display:block;width:100%;min-height:48px;margin-top:8px;padding:12px;border:1px solid #093624;border-radius:4px;background:white;color:#093624;font:inherit}
+.preview-gate button{width:100%;min-height:52px;margin-top:18px;border:0;border-radius:30px;background:#093624;color:#cbda46;font:700 16px OnestRD,Arial,sans-serif;cursor:pointer}
+.preview-gate :focus-visible{outline:3px solid #093624;outline-offset:3px}
+.preview-gate [role=alert]{margin:12px 0 0}
 </style>
   
 </head>
 <body style="margin:0">
-<div class="ryu poster" id="start">
+<div class="preview-gate" id="preview-gate">
+  <form id="preview-form">
+    <h2>Ryubin Dojo</h2>
+    <label>Пароль для просмотра<input type="password" name="password" required autocomplete="current-password"></label>
+    <p role="alert" hidden>Неверный пароль</p>
+    <button type="submit">Открыть</button>
+  </form>
+</div>
+<div class="ryu poster" id="start" hidden>
   <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 20 20 4M5 4h15v15"/></symbol>
     <symbol id="pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></symbol>
@@ -595,7 +613,34 @@ html:has(.ryu dialog[open]){overflow:hidden}
   </dialog>
 </div>
 <script>
-(() => {
+const gate = document.getElementById('preview-gate');
+const gateForm = document.getElementById('preview-form');
+const gateError = gateForm.querySelector('[role=alert]');
+const sessionKey = 'ryubin-dojo-preview';
+function openPreview() {
+  gate.hidden = true;
+  document.getElementById('start').hidden = false;
+  bootPreview();
+}
+let previewStarted = false;
+function bootPreview() {
+  if (previewStarted) return;
+  previewStarted = true;
+  initPreview();
+}
+gateForm.addEventListener('submit', async event => {
+  event.preventDefault();
+  const bytes = new TextEncoder().encode(gateForm.elements.password.value);
+  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+  const key = Array.from(digest, byte => byte.toString(16).padStart(2, '0')).join('');
+  if (key !== 'e877af7c2042b7103cd3b103722151e04cfa7c8f05dc735238cae2aeed58f60c') { gateError.hidden = false; return; }
+  sessionStorage.setItem(sessionKey, 'yes');
+  gateForm.reset();
+  openPreview();
+});
+gateForm.elements.password.addEventListener('input', () => { gateError.hidden = true; });
+if (sessionStorage.getItem(sessionKey) === 'yes') openPreview();
+function initPreview() {
   'use strict';
   const root = document.querySelector('.ryu');
   if (!root) return;
@@ -887,7 +932,7 @@ html:has(.ryu dialog[open]){overflow:hidden}
     if(!event.persisted) picks.forEach(url=>URL.revokeObjectURL(url));
   });
   openChapter('kata');
-})();
+}
 
 </script>
 </body>
