@@ -723,12 +723,40 @@ const gateForm = document.getElementById('preview-form');
 const gateError = gateForm.querySelector('[role=alert]');
 const sessionKey = 'ryubin-dojo-preview';
 // Replace assets/osu.mp3 to update the greeting without changing the animation.
-const dragonVoice = new Audio('assets/osu.mp3');
-dragonVoice.preload = 'auto';
+let voiceContext, voiceBuffer, voiceLoading, voiceFile;
+function loadDragonVoice() {
+  if (!voiceFile) voiceFile = fetch('assets/osu.mp3')
+    .then(response => { if (!response.ok) throw new Error('Audio unavailable'); return response.arrayBuffer(); })
+    .catch(() => { voiceFile = null; return null; });
+  return voiceFile;
+}
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) loadDragonVoice();
 function unlockDragonVoice() {
-  dragonVoice.muted = true;
-  const attempt = dragonVoice.play();
-  if (attempt) attempt.then(() => { dragonVoice.pause(); dragonVoice.currentTime = 0; dragonVoice.muted = false; }).catch(() => { dragonVoice.muted = false; });
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) return;
+  try {
+    voiceContext ||= new AudioContext();
+    voiceContext.resume().catch(() => {});
+    // A genuinely silent buffer unlocks mobile audio without playing the greeting early.
+    const silent = voiceContext.createBufferSource();
+    silent.buffer = voiceContext.createBuffer(1, 1, voiceContext.sampleRate);
+    silent.connect(voiceContext.destination);
+    silent.start();
+    if (!voiceLoading) {
+      voiceLoading = loadDragonVoice()
+        .then(bytes => { if (!bytes) throw new Error('Audio unavailable'); return voiceContext.decodeAudioData(bytes.slice(0)); })
+        .then(buffer => { voiceBuffer = buffer; })
+        .catch(() => { voiceLoading = null; });
+    }
+  } catch (_) { /* Audio is optional when the browser blocks it. */ }
+}
+function playDragonVoice() {
+  if (!voiceContext || voiceContext.state !== 'running' || !voiceBuffer) return;
+  const sound = voiceContext.createBufferSource();
+  sound.buffer = voiceBuffer;
+  sound.connect(voiceContext.destination);
+  sound.start();
 }
 let inputModality = 'pointer';
 document.addEventListener('keydown', () => { inputModality = 'keyboard'; }, true);
@@ -814,8 +842,7 @@ function initPreview() {
     const glint = one('.glint', dragon);
     animate(glint, [{opacity:0}, {opacity:1, offset:.12}, {opacity:0}],
       {duration:460, easing:'ease-out'}, true);
-    dragonVoice.currentTime = 0;
-    dragonVoice.play().catch(() => {}); // A reload may lack the browser's required user gesture.
+    playDragonVoice();
   }
   let drawOnLoad = false;
   function drawBelt() {
