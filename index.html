@@ -130,6 +130,9 @@
 .ryu .socials a:hover,.ryu .socials a:focus-visible{text-decoration-color:currentColor}
 .ryu .closing .socials{flex-basis:100%}
 .ryu footer .wrap{gap:12px 24px;flex-wrap:wrap}
+.ryu footer .adl-signature{order:4;flex-basis:100%;justify-content:flex-end;gap:8px;min-height:44px;font-size:14px;line-height:1.4;text-decoration:none;color:var(--paper)}
+.ryu footer .adl-signature img{display:block;width:48px;height:15px;filter:none;flex:none}
+.ryu footer .adl-signature:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 @media(max-width:639px){.ryu footer .socials{order:3;flex-basis:100%}}
 
 .ryu dialog{margin:auto;padding:36px 22px 28px;color:var(--ink);background:var(--paper);border:0;width:min(94%,544px);max-width:94%;max-height:92dvh;overscroll-behavior:contain}
@@ -660,6 +663,7 @@ html:has(.ryu dialog[open]){overflow:hidden}
         </nav>
       <a href="journal/">Журнал додзё</a>
       <a href="#start">Наверх <svg><use href="#down"/></svg></a>
+      <a class="adl-signature" href="https://t.me/Severus2022" target="_blank" rel="noopener noreferrer" aria-label="Дизайн и разработка ADL. Открыть Telegram"><span>Дизайн и разработка ·</span><img src="assets/adl-white.svg" alt="" width="320" height="100"></a>
     </div>
   </footer>
   <dialog aria-labelledby="dialog-title">
