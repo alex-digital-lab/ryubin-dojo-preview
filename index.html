@@ -388,6 +388,33 @@ html:has(.ryu dialog[open]){overflow:hidden}
  .ryu .bar .mini{padding-inline:12px;gap:8px}
  .ryu .bottom>*{font-size:14px}
 }
+/* Исследование: светлый знак и графитовые разделы */
+.ryu .story{background:#f6f8f5;color:#093624}
+.ryu .training,.ryu .begin,.ryu .faq{background:#172d26;color:#f5f8f5}
+.ryu .training h2,.ryu .begin h2,.ryu .faq h2{font-weight:720;letter-spacing:-.035em}
+.ryu .training .wrap,.ryu .subjects article,.ryu .modes article,.ryu .faq summary,.ryu .faq details:last-child{border-color:#f5f8f566}
+.ryu .training .tag,.ryu .begin .tag,.ryu .faq .tag{color:#cbda46}
+.ryu .training .subjects span{color:#093624}
+
+/* Временное праздничное оформление: только визуальный слой, без перехвата ввода. */
+.snowfall{position:fixed;inset:0;z-index:10;overflow:hidden;pointer-events:none;opacity:.72}
+.snowfall[hidden]{display:none!important}
+.snowfall i{position:absolute;top:-30px;left:var(--left);width:var(--size);height:var(--size);background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Cpath%20d%3D%22M12%202v20M3.34%207l17.32%2010M3.34%2017L20.66%207M9%204.5l3%202%203-2M9%2019.5l3-2%203%202M4.6%2010l3-.2-.3-3M19.4%2014l-3%20.2.3%203M4.6%2014l3%20.2-.3%203M19.4%2010l-3-.2.3-3%22%20fill%3D%22none%22%20stroke%3D%22%23093624%22%20stroke-opacity%3D%22.5%22%20stroke-width%3D%223%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22M12%202v20M3.34%207l17.32%2010M3.34%2017L20.66%207M9%204.5l3%202%203-2M9%2019.5l3-2%203%202M4.6%2010l3-.2-.3-3M19.4%2014l-3%20.2.3%203M4.6%2014l3%20.2-.3%203M19.4%2010l-3-.2.3-3%22%20fill%3D%22none%22%20stroke%3D%22white%22%20stroke-width%3D%221.7%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%2F%3E%3C%2Fsvg%3E") center/contain no-repeat;animation:rd-snowfall var(--duration) linear var(--delay) infinite}
+@keyframes rd-snowfall{from{transform:translate3d(0,0,0)}to{transform:translate3d(var(--drift),calc(100vh + 60px),0)}}
+@media(max-width:639px){.snowfall i:nth-child(n+9){display:none}}
+@media(prefers-reduced-motion:reduce){.snowfall{display:none!important}}
+.snowfall i:nth-child(1){--left:5%;--size:14px;--duration:15s;--delay:-2s;--drift:18px}
+.snowfall i:nth-child(2){--left:14%;--size:18px;--duration:18s;--delay:-8s;--drift:-16px}
+.snowfall i:nth-child(3){--left:23%;--size:11px;--duration:13s;--delay:-5s;--drift:20px}
+.snowfall i:nth-child(4){--left:32%;--size:16px;--duration:17s;--delay:-12s;--drift:-12px}
+.snowfall i:nth-child(5){--left:42%;--size:12px;--duration:16s;--delay:-7s;--drift:14px}
+.snowfall i:nth-child(6){--left:51%;--size:19px;--duration:19s;--delay:-3s;--drift:-18px}
+.snowfall i:nth-child(7){--left:61%;--size:13px;--duration:14s;--delay:-10s;--drift:17px}
+.snowfall i:nth-child(8){--left:72%;--size:16px;--duration:18s;--delay:-14s;--drift:-13px}
+.snowfall i:nth-child(9){--left:81%;--size:12px;--duration:15s;--delay:-6s;--drift:16px}
+.snowfall i:nth-child(10){--left:91%;--size:17px;--duration:20s;--delay:-16s;--drift:-15px}
+.snowfall i:nth-child(11){--left:38%;--size:10px;--duration:14s;--delay:-11s;--drift:-10px}
+.snowfall i:nth-child(12){--left:86%;--size:14px;--duration:17s;--delay:-2s;--drift:12px}
 </style>
   
 </head>
@@ -400,6 +427,7 @@ html:has(.ryu dialog[open]){overflow:hidden}
     <button type="submit">Открыть</button>
   </form>
 </div>
+<div class="snowfall" id="holiday-snow" aria-hidden="true" hidden><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
 <div class="ryu poster" id="start" hidden>
   <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
     <symbol id="arrow" viewBox="0 0 24 24"><path d="M4 20 20 4M5 4h15v15"/></symbol>
@@ -649,6 +677,7 @@ document.addEventListener('touchstart', () => { inputModality = 'pointer'; }, {p
 function openPreview() {
   gate.hidden = true;
   document.getElementById('start').hidden = false;
+  document.getElementById('holiday-snow').hidden = false;
   bootPreview();
 }
 let previewStarted = false;
