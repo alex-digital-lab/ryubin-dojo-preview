@@ -809,6 +809,18 @@ function initPreview() {
         context.fillStyle=light;
         context.fillRect(tip.x-115,tip.y-115,230,230);
       }
+      // Маленькая прядь под головой не должна появляться раньше соседнего контура.
+      // Возвращаем её плавно, когда голова дракона уже прорисована.
+      if (t < .90) {
+        context.save();
+        context.globalCompositeOperation='destination-out';
+        context.globalAlpha=1-clamp((t-.78)/.12);
+        context.fillStyle='#000';
+        context.beginPath();
+        context.ellipse(584,455,36,13,0,0,Math.PI*2);
+        context.fill();
+        context.restore();
+      }
       frame=requestAnimationFrame(paint);
     }
     frame=requestAnimationFrame(paint);
