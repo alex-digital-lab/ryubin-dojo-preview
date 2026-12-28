@@ -364,6 +364,30 @@ html:has(.ryu dialog[open]){overflow:hidden}
 .preview-gate button{width:100%;min-height:52px;margin-top:18px;border:0;border-radius:30px;background:#093624;color:#cbda46;font:700 16px OnestRD,Arial,sans-serif;cursor:pointer}
 .preview-gate :focus-visible{outline:3px solid #093624;outline-offset:3px}
 .preview-gate [role=alert]{margin:12px 0 0}
+
+/* Читательский ритм и сетка биографии */
+.ryu .block p{line-height:1.55}
+.ryu .honours{font-size:clamp(16px,1.26vw,21px);line-height:1.45}
+.ryu .honours div{grid-template-columns:8.25em minmax(0,1fr);column-gap:16px;padding-block:16px}
+.ryu .honours dt{overflow-wrap:normal}
+.ryu .print figcaption,.ryu .v-toolbar b,.ryu .v-toolbar .loadclip{font-size:max(16px,1.1vw)}
+.ryu .v-toolbar span,.ryu .cinema .local-note,.ryu .demo,.ryu dialog label,.ryu dialog legend{font-size:16px}
+.ryu .geo{font-size:max(16px,1.25vw);min-height:44px}
+.ryu footer a{min-height:44px}
+.ryu .bar .mini{min-height:44px;font-size:16px}
+.ryu .bar .toggle{min-width:44px}
+.ryu fieldset label{min-height:44px}
+.ryu .edit{min-height:44px}
+@media (min-width:760px) and (max-width:1023px){
+ .ryu .coach .pair{grid-template-columns:minmax(0,1fr);gap:48px}
+ .ryu .coach .bio p{max-width:58ch}
+ .ryu .coach .archive{justify-self:center;width:min(78%,500px);margin:0}
+}
+@media (max-width:619px){
+ .ryu .brand .letters{width:clamp(78px,21vw,110px)}
+ .ryu .bar .mini{padding-inline:12px;gap:8px}
+ .ryu .bottom>*{font-size:14px}
+}
 </style>
   
 </head>
@@ -447,7 +471,7 @@ html:has(.ryu dialog[open]){overflow:hidden}
             <div><dt>2002</dt><dd>Чемпион Москвы (WKF)</dd></div>
             <div><dt>2006</dt><dd>Чемпион России (Сито-рю ката)</dd></div>
             <div><dt>2011</dt><dd>Чемпион Европы (WKC)</dd></div>
-            <div><dt>2014, 2017,<br>2018</dt><dd>Призёр чемпионатов мира и Европы по ката</dd></div>
+            <div><dt>2014, 2017, 2018</dt><dd>Призёр чемпионатов мира и Европы по ката</dd></div>
             <div><dt>2014</dt><dd>Чемпион Всеокинавского чемпионата по каратэ в ката</dd></div>
             <div><dt>2015, 2018</dt><dd>Чемпион Всеокинавского чемпионата по каратэ в кумитэ (спарринг)</dd></div>
             <div><dt>2018</dt><dd>Чемпион мира по окинавскому каратэ</dd></div>
@@ -617,6 +641,11 @@ const gate = document.getElementById('preview-gate');
 const gateForm = document.getElementById('preview-form');
 const gateError = gateForm.querySelector('[role=alert]');
 const sessionKey = 'ryubin-dojo-preview';
+let inputModality = 'pointer';
+document.addEventListener('keydown', () => { inputModality = 'keyboard'; }, true);
+document.addEventListener('pointerdown', () => { inputModality = 'pointer'; }, true);
+document.addEventListener('wheel', () => { inputModality = 'pointer'; }, {passive:true, capture:true});
+document.addEventListener('touchstart', () => { inputModality = 'pointer'; }, {passive:true, capture:true});
 function openPreview() {
   gate.hidden = true;
   document.getElementById('start').hidden = false;
@@ -647,14 +676,12 @@ function initPreview() {
   const one = (selector, node = root) => node.querySelector(selector);
   const all = (selector, node = root) => [...node.querySelectorAll(selector)];
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
-  const stage = one('.intro'), dragon = one('.dragon'), fabric = one('.fabric');
+  const dragon = one('.dragon'), fabric = one('.fabric');
   const replay = one('.replay');
-  const clamp = n => Math.max(0, Math.min(1, n));
-  const ease = 'cubic-bezier(.18,.8,.18,1)';
-  let frame = 0;
+  const ease = 'cubic-bezier(.23,1,.32,1)';
   const running = new Set();
-  function animate(node, keyframes, opts) {
-    if (!node || !node.animate || motion.matches) return;
+  function animate(node, keyframes, opts, explicit = false) {
+    if (!node || !node.animate || motion.matches || (inputModality === 'keyboard' && !explicit)) return;
     const player = node.animate(keyframes, {fill:'backwards', easing:ease, ...opts});
     running.add(player);
     const forget = () => running.delete(player);
@@ -662,153 +689,32 @@ function initPreview() {
     player.addEventListener('cancel', forget, {once:true});
     return player;
   }
-
-  // Brush paths follow the two belt ends, the knot, then the continuous neck and mane.
-  // Widths are relative to the 1000-unit square. The original drawing never deforms.
-  const strokes = [
-    [0, .30, 200, 'M-60 976 Q72 765 342 785 L458 775'],
-    [0, .29, 185, 'M1070 780 Q715 1130 480 809 L411 757'],
-    [.12,.36,235, 'M354 818 Q351 709 508 723'],
-    [.21,.49,201, 'M455 769 C865 696 678 477 419 570'],
-    [.366,.615,186, 'M559 553 C400 510 248 735 121 552 Q41 419 173 370'],
-    [.47,.74,223, 'M91 451 Q273 265 636 332'],
-    [.52,.82,169, 'M104 379 Q162 252 316 283 T605 206'],
-    [.53,.81,202, 'M108 311 Q-21 82 90 107 Q258 236 604 211'],
-    [.61,.85,207, 'M240 0 Q317 139 681 154'],
-    [.64,.86,220, 'M417 -55 Q552 47 716 219'],
-    [.60,.91,263, 'M457 237 Q675 174 794 331 L789 479'],
-    [.71,.96,202, 'M669 224 L942 236 Q978 145 734 67'],
-    [.77,.975,160,'M709 306 Q819 481 947 435 L914 531']
-  ].map(([from,to,width,d]) => {
-    const curve = document.createElementNS('http://www.w3.org/2000/svg','path');
-    curve.setAttribute('d', d);
-    return {from,to,width,curve,path:typeof Path2D==='function'?new Path2D(d):null,length:curve.getTotalLength()};
-  });
-
-  function showStill() {
-    cancelAnimationFrame(frame);
-    if (!dragon) return;
-    one('img',dragon).style.opacity='';
-    one('canvas',dragon).hidden=true;
-  }
-  function drawBelt() {
-    const art = one('img',dragon), layer = one('canvas',dragon);
-    if (!art.complete || !art.naturalWidth || !strokes[0].path) return;
-    const context = layer.getContext('2d');
-    if (!context) return;
-    const pixels = Math.min(1254, Math.ceil(dragon.offsetWidth * Math.min(devicePixelRatio,2)));
-    if (!pixels) return;
-    layer.width = layer.height = pixels;
-    context.scale(pixels/1000,pixels/1000);
-    context.lineCap='round';
-    layer.hidden=false;
-    art.style.opacity='0';
-    const matte=document.createElement('canvas');
-    matte.width=matte.height=180;
-    const brush=matte.getContext('2d');
-    brush.scale(.18,.18);
-    brush.lineCap='round';
-    const start = performance.now();
-    function paint(now) {
-      const t=clamp((now-start)/1830);
-      if (t>=1 || motion.matches) { showStill(); return; }
-      context.globalCompositeOperation='source-over';
-      context.clearRect(0,0,1000,1000);
-      brush.clearRect(0,0,1000,1000);
-      context.globalAlpha=1;
-      for (const s of strokes) {
-        const f=clamp((t-s.from)/(s.to-s.from));
-        if (!f) continue;
-        brush.lineWidth=s.width*Math.min(1, f*4);
-        brush.setLineDash([s.length*f, 3000]);
-        brush.stroke(s.path);
-      }
-      context.drawImage(matte,0,0,1000,1000);
-      // Bring the fine loose threads back at the end of the run.
-      if(t>.79) {
-        context.globalAlpha=clamp((t-.79)/.2);
-        context.fillRect(0,0,1000,1000);
-        context.globalAlpha=1;
-      }
-      context.globalCompositeOperation='source-in';
-      context.drawImage(art,0,0,1000,1000);
-      context.globalCompositeOperation='source-atop';
-      for(const s of strokes) {
-        const f=(t-s.from)/(s.to-s.from);
-        if(f<=0 || f>=1) continue;
-        const tip=s.curve.getPointAtLength(f*s.length);
-        const light=context.createRadialGradient(tip.x,tip.y,2,tip.x,tip.y,94);
-        light.addColorStop(0,'rgba(246,253,157,.26)');
-        light.addColorStop(1,'rgba(226,246,74,0)');
-        context.fillStyle=light;
-        context.fillRect(tip.x-115,tip.y-115,230,230);
-      }
-      frame=requestAnimationFrame(paint);
-    }
-    frame=requestAnimationFrame(paint);
-  }
-  function play() {
+  // Один собранный шаг: короткий вход в Hero и однократное появление заголовков.
+  function play(explicit = false) {
     running.forEach(a => a.cancel());
     running.clear();
-    showStill();
-    if (motion.matches) return;
-    animate(one('svg',replay),[{transform:'rotate(-300deg)'},{transform:'rotate(0)'}],{duration:880});
-    all('.word path').forEach((glyph,i) => {
-      animate(glyph,[{opacity:0,translate:'0 25px',clipPath:'inset(0 0 100% 0)'},{opacity:1,translate:'0 0',clipPath:'inset(0 0 0% 0)'}],{duration:590,delay:35*i});
-    });
-    if (dragon) {
-      drawBelt();
-      animate(one('.kanji'),[{opacity:0,clipPath:'inset(0 0 100% 0)'},{opacity:1,clipPath:'inset(0 0 0 0)'}],{duration:690,delay:1090});
-      animate(one('.glint'),[{opacity:0},{opacity:1,offset:.29},{opacity:0}],{duration:750,delay:1540,easing:'ease-in-out'});
-    } else {
-      fabric.classList.remove('sweep');
-      void fabric.offsetWidth;
-      fabric.classList.add('sweep');
-      animate(one('img',fabric),[{transform:'scale(1.13)',opacity:.12},{transform:'scale(1)',opacity:1}],{duration:1750});
-      all('h1 span').forEach((line,i)=>animate(line,[{transform:'translateY(48%)',opacity:0},{transform:'translateY(0)',opacity:1}],{duration:710,delay:130*i}));
-    }
+    if (motion.matches || (inputModality === 'keyboard' && !explicit)) return;
+    all('.word').forEach((word, i) => animate(word,
+      [{transform:'translateY(12px)',opacity:.82},{transform:'translateY(0)',opacity:1}],
+      {duration:520, delay:i*60}, explicit));
+    animate(dragon || one('img',fabric),
+      [{transform:'translateY(16px)',opacity:.88},{transform:'translateY(0)',opacity:1}],
+      {duration:620, delay:80}, explicit);
   }
-  replay.addEventListener('click',play);
+  replay.addEventListener('click', () => play(true));
   motion.addEventListener('change',()=>{
-    showStill();
     running.forEach(a=>a.cancel());
     running.clear();
-    const subject=dragon||one('img',fabric);
-    subject.style.translate='';
-    if (dragon) one('.kanji').style.translate='';
   });
-  const primary=one('img',dragon||fabric);
   play();
-  if (!primary.complete && dragon) {
-    primary.addEventListener('load',()=>{ if(!motion.matches)drawBelt(); },{once:true});
-  }
-
-  let pending=false;
-  window.addEventListener('scroll',()=>{
-    if (pending || motion.matches) return;
-    pending=true;
-    requestAnimationFrame(()=>{
-      pending=false;
-      if (motion.matches) return;
-      const bounds=stage.getBoundingClientRect();
-      if(bounds.bottom<0 || bounds.top>innerHeight) return;
-      const p=clamp(-bounds.top/bounds.height);
-      if (dragon) {
-        dragon.style.translate='0 '+(-p*2.35)+'%';
-        one('.kanji').style.translate='0 '+(-p*28)+'%';
-      } else {
-        one('img',fabric).style.translate='0 '+(-p*2)+'%';
-      }
-    });
-  },{passive:true});
-  if('IntersectionObserver' in window) {
-    const watch=new IntersectionObserver(entries=>{
-      entries.filter(e=>e.isIntersecting).forEach(({target})=>{
+  if ('IntersectionObserver' in window) {
+    const watch = new IntersectionObserver(entries => {
+      entries.filter(entry => entry.isIntersecting).forEach(({target}) => {
         watch.unobserve(target);
-        animate(target,[{opacity:0,transform:'translateY(25px)'},{opacity:1,transform:'translateY(0)'}],{duration:610});
+        animate(target,[{transform:'translateY(12px)',opacity:.9},{transform:'translateY(0)',opacity:1}],{duration:420});
       });
-    },{threshold:.04});
-    all('.reveal').forEach(n=>watch.observe(n));
+    },{threshold:.18});
+    all('.block h2').forEach(heading => watch.observe(heading));
   }
 
   const menu=one('#navigation'), burger=one('.toggle');
