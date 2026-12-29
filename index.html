@@ -263,13 +263,11 @@ html:has(.ryu dialog[open]){overflow:hidden}
 @media(min-width:760px) and (max-width:900px){
  .ryu .word{width:97%}
 }
-@media(max-height:700px) and (max-width:500px){
- .ryu{--bar:65px}
- .ryu .stage{padding-block:16px}
- .ryu .art{width:min(71vw,37svh);margin-block:1vw 2vw}
- .ryu .word{height:clamp(54px,9.3svh,70px)}
- .ryu .actions .main-btn{min-height:51px;margin-top:12px}
- .ryu .bottom{min-height:52px}
+@media(max-width:619px){
+ /* Не меняем размеры при скрытии и появлении панелей мобильного браузера. */
+ .ryu .intro{min-height:0}
+ .ryu .stage{flex:none}
+ .ryu .art{width:min(81vw,445px)}
 }
 /* Ryubin Dojo · December 15 */
 .ryu .brand{display:inline-flex;align-items:center;gap:clamp(7px,.8vw,15px)}
