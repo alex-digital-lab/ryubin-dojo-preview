@@ -136,6 +136,10 @@ html:has(.ryu dialog[open]){overflow:hidden}
 .ryu dialog fieldset{display:flex;gap:10px 15px;flex-wrap:wrap}
 .ryu fieldset label{display:flex;gap:6px;align-items:center;cursor:pointer;min-height:32px}
 .ryu input[type=radio]{accent-color:var(--ink);width:18px;height:18px;margin:0}
+.ryu dialog .privacy-choice{display:flex;align-items:flex-start;gap:12px;min-height:44px;line-height:1.45;font-weight:500;cursor:pointer}
+.ryu .privacy-choice input{width:20px;height:20px;flex:none;margin:2px 0 0;accent-color:var(--ink)}
+.ryu .privacy-links{font-size:14px;line-height:1.5;margin:0;padding-left:32px}
+.ryu .privacy-links a{text-decoration:underline;text-underline-offset:3px}
 .ryu input[type=text],.ryu input[type=tel],.ryu select,.ryu textarea{display:block;width:100%;padding:12px;background:white;color:var(--ink);font:500 16px/1.4 OnestRD,Arial,sans-serif;border:1px solid #09362459;border-radius:4px;margin-top:5px}
 .ryu dialog .main-btn{width:100%;background:var(--ink);color:var(--lime);margin-top:6px}
 .ryu dialog .main-btn:focus-visible{outline-color:var(--ink)}
@@ -696,7 +700,7 @@ html:has(.ryu dialog[open]){overflow:hidden}
   <dialog aria-labelledby="dialog-title">
     <button class="dismiss" aria-label="Закрыть" type="button"><svg viewBox="0 0 24 24"><path d="m4 4 16 16M4 20 20 4"/></svg></button>
     <h2 id="dialog-title">Запись на занятие</h2>
-    <p class="demo">Предпросмотр: данные не отправляются в школу.</p>
+    <p class="demo">Предпросмотр: данные не отправляются в школу. Не вводите реальные персональные данные. Документы и флажок согласия представлены для проверки.</p>
     <form method="dialog" autocomplete="off">
       <fieldset><legend>Формат</legend>
         <label><input type="radio" name="format" value="Пробное в группе" checked> Пробное в группе</label>
@@ -708,6 +712,8 @@ html:has(.ryu dialog[open]){overflow:hidden}
       <label>Удобное время<input type="text" name="time" required maxlength="100" pattern=".*\S.*" placeholder="Например, вечером"></label>
       <label>Как вас зовут<input type="text" name="student" required maxlength="70" pattern=".*\S.*" placeholder="Имя"></label>
       <label>Телефон<input type="tel" name="contact" required maxlength="50" placeholder="+7" inputmode="tel"></label>
+      <label class="privacy-choice"><input type="checkbox" name="privacy_demo" required><span>Демонстрация согласия на обработку персональных данных</span></label>
+      <p class="privacy-links"><a href="legal/consent.html" target="_blank" rel="noopener noreferrer">Черновик согласия</a> · <a href="legal/privacy.html" target="_blank" rel="noopener noreferrer">Черновик политики</a></p>
       <button class="main-btn" type="submit">Подготовить заявку <svg><use href="#arrow"/></svg></button>
     </form>
     <div class="summary" hidden>
